@@ -1,24 +1,22 @@
 <?php
+
 $dbPath = __DIR__ . '/banco.sqlite';
 $pdo = new PDO("sqlite:$dbPath");
 
 $url = filter_input(INPUT_POST, 'url', FILTER_VALIDATE_URL);
-if ($url === false){
+if ($url === false || $url != str_contains($url, 'https://www.youtu')){
     header('Location: /?sucesso=0');
     exit();
 }
-$titulo = filter_input(INPUT_POST, 'title');
-if ($titulo === false){
+$title = filter_input(INPUT_POST, 'title');
+if ($title === false){
     header('Location: /?sucesso=0');
     exit();
 }
 
-$sql = 'INSERT INTO videos (url, title) VALUES (?, ?)';
-$statement = $pdo->prepare($sql);
-$statement->bindValue(1, $_POST['url']);
-$statement->bindValue(2, $_POST['titulo']);
+$repository = new Louigio04\aluraplay\Repository\VideoRepository($pdo);
 
-if ($statement->execute() === false) {
+if ($repository->add(new Louigio04\aluraplay\Entity\Video($url, $title)) === false) {
     header('Location: /?sucesso=0');
 } else {
     header('Location: /?sucesso=1');

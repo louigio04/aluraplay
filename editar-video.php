@@ -10,13 +10,13 @@ if ($id === false || $id === null) {
 }
 
 $url = filter_input(INPUT_POST, 'url', FILTER_VALIDATE_URL);
-if ($url === false || $url === null) {
+if ($url === false or $url != str_contains($url, 'https://www.youtu')){
     header('Location: /?sucesso=0');
     exit();
 }
 
-$titulo = filter_input(INPUT_POST, 'titulo');
-if ($titulo === false || $titulo === null || trim($titulo) === '') {
+$title = filter_input(INPUT_POST, 'title');
+if ($title === false or $title === null) {
     header('Location: /?sucesso=0');
     exit();
 }
@@ -24,12 +24,18 @@ if ($titulo === false || $titulo === null || trim($titulo) === '') {
 $sql = 'UPDATE videos SET url = :url, title = :title WHERE id = :id;';
 $statement = $pdo->prepare($sql);
 $statement->bindValue(':url', $url);
-$statement->bindValue(':title', $titulo);
+$statement->bindValue(':title', $title);
 $statement->bindValue(':id', $id, PDO::PARAM_INT);
+$video = new Louigio04\aluraplay\Entity\Video($url, $title);
+$video->setId($id);
+
+$repository = new Louigio04\aluraplay\Repository\VideoRepository($pdo);
+$repository->update($video);
 
 if ($statement->execute() === false) {
     header('Location: /?sucesso=0');
-    exit();
+} else {
+    header('Location: /?sucesso=1');
 }
 
 header('Location: /?sucesso=1');

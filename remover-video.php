@@ -8,15 +8,9 @@ if ($id === false){
     header('Location: /?sucesso=0');
     exit();
 }
+$repository = new Louigio04\aluraplay\Repository\VideoRepository($pdo);
 
-
-$sql = 'DELETE FROM videos WHERE id = ?';
-$statement = $pdo->prepare($sql);
-$statement->bindValue(1, $id);
-
-$statement->execute();
-
-if ($statement->execute() === false) {
+if ( $repository->remove($id) === false) {
     header('Location: /?sucesso=0');
 } else {
     header('Location: /?sucesso=1');
