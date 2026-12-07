@@ -2,34 +2,32 @@
 
 declare(strict_types=1);
 
+use Louigio04\aluraplay\Controller\{Controller, Error404Controller};
 use Louigio04\aluraplay\Repository\VideoRepository;
-use Louigio04\aluraplay\Controller\VideoListController;
-use PDO;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-
-$dbPath = __DIR__ . '/../banco.sqlite';
-$pdo = new PDO("sqlite:$dbPath");
+$pdo = new PDO('mysql:host=localhost;dbname=aluraplay', 'root', '1234');
 $videoRepository = new VideoRepository($pdo);
 
-if (!array_key_exists('PATH_INFO', $_SERVER) || $_SERVER['PATH_INFO'] === '/') {
-    $controller = new VideoListController($videoRepository);
-    $controller->processaRequisicao();
-} elseif ($_SERVER['PATH_INFO'] === '/novo-video') {
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        require_once __DIR__ . '/../formulario.php';
-    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        require_once __DIR__ . '/../novo-video.php';
-    }
-} elseif ($_SERVER['PATH_INFO'] === '/editar-video') {
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        require_once __DIR__ . '/../formulario.php';
-    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        require_once __DIR__ . '/../editar-video.php';
-    }
-} elseif ($_SERVER['PATH_INFO'] === '/remover-video') {
-    require_once __DIR__ . '/../remover-video.php';
-} else {
-    http_response_code(404);
+$routes = require_once __DIR__ . '/../config/routes.php';
+
+$pathInfo = $_SERVER['PATH_INFO'] ?? '/';
+$httpMethod = $_SERVER['REQUEST_METHOD'];
+
+session_start();
+$isLoginRoute = $pathInfo === '/login';
+if (!\array_key_exists('logado', $_SESSION) && !$isLoginRoute){
+    header('location: /login');
+    return;
 }
+
+$key = "$httpMethod|$pathInfo";
+if (array_key_exists($key, $routes)) {
+    $controllerClass = $routes["$httpMethod|$pathInfo"];
+    $controller = new $controllerClass($videoRepository);
+} else {
+    $controller = new Error404Controller();
+}
+/** @var Controller $controller */
+$controller->processaRequisicao();
