@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Louigio04\aluraplay\Controller;
 
 use Louigio04\aluraplay\Repository\VideoRepository;
@@ -11,7 +13,7 @@ class VideoFormController implements Controller
     public function processaRequisicao(): void
     {
 
-        $id = \filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         $video = null;
 
         if ($id !== false && $id !== null) {

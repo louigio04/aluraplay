@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Louigio04\aluraplay\Controller;
 
+use PDO;
+
 class LoginController implements Controller
 {
-    private \PDO $pdo;
+    private PDO $pdo;
 
     public function __construct()
     {
-        $dbPath = __DIR__ . '/../../banco.sqlite';
-        $this->pdo = new \PDO("sqlite:$dbPath");
+        $this->pdo = new PDO('mysql:host=localhost;dbname=aluraplay', 'root', '1234');
     }
-
     public function processaRequisicao(): void
     {
-        $email = \filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
-        $password = \filter_input(INPUT_POST, 'password');
+        $email = filter_input(INPUT_POST, 'email', FILTER_VALIDATE_EMAIL);
+        $password = filter_input(INPUT_POST, 'password');
 
         $sql = 'SELECT * FROM users WHERE email = ?';
         $statement = $this->pdo->prepare($sql);
@@ -25,13 +25,20 @@ class LoginController implements Controller
         $statement->execute();
 
         $userData = $statement->fetch(\PDO::FETCH_ASSOC);
-        $correctPassword = \password_verify($password, $userData['password'] ?? '');
+        $correctPassword = password_verify($password, $userData['password'] ?? '');
+
+        if (password_needs_rehash($userData['password'], \PASSWORD_ARGON2ID)) {
+            $statement = $this->pdo->prepare('UPDATE users SET password = ? WHERE id = ?');
+            $statement->bindValue(1, \password_hash($password, \PASSWORD_ARGON2ID));
+            $statement->bindValue(2, $userData['id']);
+            $statement->execute();
+        }
 
         if ($correctPassword) {
             $_SESSION['logado'] = true;
-            \header('Location: /');
+            header('Location: /');
         } else {
-            \header('Location: /login?sucesso=0');
+            header('Location: /login?sucesso=0');
         }
     }
 }

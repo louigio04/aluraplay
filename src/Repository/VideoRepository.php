@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Louigio04\aluraplay\Repository;
 
 use Louigio04\aluraplay\Entity\Video;

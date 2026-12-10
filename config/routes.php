@@ -12,4 +12,6 @@ return [
     'GET|/login' => Louigio04\aluraplay\Controller\LoginFormController::class,
     'POST|/login' => Louigio04\aluraplay\Controller\LoginController::class,
     'GET|/logout' => Louigio04\aluraplay\Controller\LogoutController::class,
+    'GET|/videos-json' => Louigio04\aluraplay\Controller\JsonVideoListController::class,
+    'POST|/videos' => Louigio04\aluraplay\Controller\NewJsonVideoController::class,
 ];
